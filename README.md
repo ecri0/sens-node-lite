@@ -152,7 +152,7 @@ sens start
 
 **0.7.0 → 0.7.1 は、保存形式が変わらない更新です。** `sens stop` で止めてから、導入の 1 行をもう一度貼ってください。同意とモデルの取り直しは要りません。
 
-- 直したこと: Mac に HTTP のプロキシを設定していると、入れた文がそのプロキシへ送られることがありました。設定している方は、更新するまで新しい文を入れず、更新した後も画面を Google Chrome で開いてください([v0.7.1 の説明](https://github.com/ecri0/sens-node-lite/releases/tag/v0.7.1))。
+- 直したこと: Mac に HTTP のプロキシを設定していると、入れた文がそのプロキシへ送られることがありました。設定している方は、更新するまで新しい文を入れないでください。プロキシか、プロキシの自動構成を設定している方は、更新した後も画面を Google Chrome で開いてください([v0.7.1 の説明](https://github.com/ecri0/sens-node-lite/releases/tag/v0.7.1))。
 - 直したこと: 書き出した Sphere を取り込んだとき、取り込んだ記録の概念に名前を付けられず、付けてあった名前も出ませんでした。0.7.0 で取り込んだ記録も、更新するだけで直ります(取り込み直しは要りません)。
 
 **0.6 → 0.7 は、保存形式が変わる更新です**(一覧 `spheres.json` の `schema` が `sphere-store/3` → `sphere-store/4`。観測を `observations/<Sphere>/<月>.jsonl` に分けて置くようになったため)。
@@ -305,7 +305,7 @@ The screen is available in English (choose the language on the screen). The mess
 "$HOME/Library/Application Support/Sens/bin/sens" stop
 ```
 
-Your records stay as they are. Nothing checks for updates over the network. A Sphere made with 0.6 stays readable and searchable; new text goes into a new Sphere. 0.7.1 fixes two problems in 0.7.0. First, if an HTTP proxy was set on your Mac, text you put into Sens could be sent to that proxy; if you have one set, please add no new text until you update, and open the screen in Google Chrome even after you update ([notes for v0.7.1](https://github.com/ecri0/sens-node-lite/releases/tag/v0.7.1)). Second, after you imported an exported Sphere, you could not name the concepts in its records, and names you had given did not appear. Updating is enough; you do not need to import again.
+Your records stay as they are. Nothing checks for updates over the network. A Sphere made with 0.6 stays readable and searchable; new text goes into a new Sphere. 0.7.1 fixes two problems in 0.7.0. First, if an HTTP proxy was set on your Mac, text you put into Sens could be sent to that proxy; if you have one set, please add no new text until you update. If you have a proxy or automatic proxy configuration set, open the screen in Google Chrome even after you update ([notes for v0.7.1](https://github.com/ecri0/sens-node-lite/releases/tag/v0.7.1)). Second, after you imported an exported Sphere, you could not name the concepts in its records, and names you had given did not appear. For the second, updating is enough; you do not need to import again.
 
 **Remove**: this deletes the program and all your records, and cannot be undone. Export anything you want to keep first.
 
