@@ -65,21 +65,21 @@ bin/       sens コマンド
 
 ## 手順(利用者)
 
-配布物(`sens-v0.7.1-<commit>-macos-arm64.tar.gz`)と照合の値(sha256、64 文字)を受け取り、展開した中で **引数なしで** 走らせます。
+配布物(`sens-v0.7.2-<commit>-macos-arm64.tar.gz`)と照合の値(sha256、64 文字)を受け取り、展開した中で **引数なしで** 走らせます。
 照合の値は、照合用の `.sha256` のファイルか、案内のメールの本文で渡します(リンクで受け取るときは、ファイルは tar.gz だけです)。
-下の `<commit>` は、受け取ったファイルの名前の 8 文字に読み替えます(例: `sens-v0.7.1-dfd6af38-macos-arm64.tar.gz` なら `dfd6af38`)。`<sha256>` は受け取った照合の値に読み替えます。
+下の `<commit>` は、受け取ったファイルの名前の 8 文字に読み替えます(例: `sens-v0.7.2-33aba221-macos-arm64.tar.gz` なら `33aba221`)。`<sha256>` は受け取った照合の値に読み替えます。
 引数なしなら、`install.sh` は最初に中身のハッシュ(`SHA256SUMS`)を照らし、配布物の wheel・頻度表・画面をそのまま使います。
 
 ```bash
-echo "<sha256>  sens-v0.7.1-<commit>-macos-arm64.tar.gz" | shasum -a 256 -c && tar -xzf sens-v0.7.1-<commit>-macos-arm64.tar.gz   # 「OK」と出れば正しいファイル。値と名前のあいだは空白 2 つ
-bash sens-v0.7.1-<commit>-macos-arm64/packaging/macos/install.sh
+echo "<sha256>  sens-v0.7.2-<commit>-macos-arm64.tar.gz" | shasum -a 256 -c && tar -xzf sens-v0.7.2-<commit>-macos-arm64.tar.gz   # 「OK」と出れば正しいファイル。値と名前のあいだは空白 2 つ
+bash sens-v0.7.2-<commit>-macos-arm64/packaging/macos/install.sh
 export PATH="$HOME/Library/Application Support/Sens/bin:$PATH"   # このウインドウでだけ効く。毎回使うならシェルの設定ファイルに 1 行足す
 sens models     # 先に下の「HuggingFace へのログイン」を済ませる。約 19 GB(Llama-3-8B 約 15 GB + 公開の辞書（SAE）の 24 層目 約 4 GB)
 sens start      # 画面と API 127.0.0.1:8787。観測(127.0.0.1:8788)は「文で探す」で必要になったときに読み込む(--sae ですぐ読み込む)
 open http://127.0.0.1:8787/   # 画面(Sphere を作る・観測の起動と停止も画面から)
 ```
 
-照合用の `.sha256` のファイルが手元にあるなら、1 行目の照合は `shasum -a 256 -c sens-v0.7.1-<commit>-macos-arm64.tar.gz.sha256` でも同じです(ファイルと同じフォルダで)。
+照合用の `.sha256` のファイルが手元にあるなら、1 行目の照合は `shasum -a 256 -c sens-v0.7.2-<commit>-macos-arm64.tar.gz.sha256` でも同じです(ファイルと同じフォルダで)。
 
 ### 同意
 
@@ -150,9 +150,13 @@ sens migrate --keep-backup    # 変わると出て、前の版に戻す道を残
 sens start
 ```
 
+**0.7.1 → 0.7.2 は、保存形式が変わらない更新です。** `sens stop` で止めてから、導入の 1 行をもう一度貼ってください。同意とモデルの取り直しは要りません。
+
+- 直したこと: AI に渡すテキストで、日本語の文字や英字、`_` にすぐ続けて書いたマイナンバー・社会保障番号(米国)・IP アドレス・区切りの無い 15 桁のカード番号(34 か 37 で始まるもの)を、伏せずに渡すことがありました(例:「番号は123456789012です」)。前後に空白や、`_` 以外の記号を入れて書いたものは、これまでも伏せていました。すでに AI に渡したものは、更新しても取り戻せません。メールアドレス・電話番号・16 桁のカード番号は、日本語にすぐ続いていても伏せていました。
+- 直したこと: 手元版の API に送って取り込んだ記録を書き出すと、発した人・入り方・発話の時刻の印が抜けていました。元の Sphere の印は残っているので、更新した後に書き出し直せば入ります。画面から入れた記録には、もともとこの印が無いので、書き出し直す必要はありません。
+
 **0.7.0 → 0.7.1 は、保存形式が変わらない更新です。** `sens stop` で止めてから、導入の 1 行をもう一度貼ってください。同意とモデルの取り直しは要りません。
 
-- 直したこと: Mac に HTTP のプロキシを設定していると、入れた文がそのプロキシへ送られることがありました。設定している方は、更新するまで新しい文を入れないでください。プロキシか、プロキシの自動構成を設定している方は、更新した後も画面を Google Chrome で開いてください([v0.7.1 の説明](https://github.com/ecri0/sens-node-lite/releases/tag/v0.7.1))。
 - 直したこと: 書き出した Sphere を取り込んだとき、取り込んだ記録の概念に名前を付けられず、付けてあった名前も出ませんでした。0.7.0 で取り込んだ記録も、更新するだけで直ります(取り込み直しは要りません)。
 
 **0.6 → 0.7 は、保存形式が変わる更新です**(一覧 `spheres.json` の `schema` が `sphere-store/3` → `sphere-store/4`。観測を `observations/<Sphere>/<月>.jsonl` に分けて置くようになったため)。
@@ -215,7 +219,7 @@ sens start
 
 不具合は **info@sens-thread.io** へメールでお知らせください。
 
-- 書いてほしいこと: 配布物の名前(`sens-v0.7.1-<commit>-macos-arm64`)、macOS の版、何をしたら、何が起きたか、画面や `sens` の表示。
+- 書いてほしいこと: 配布物の名前(`sens-v0.7.2-<commit>-macos-arm64`)、macOS の版、何をしたら、何が起きたか、画面や `sens` の表示。
 - 🔴 **あなたの文章・Sphere の記録・書き出したファイルは送らないでください。** 運営者はそれらを受け取りません(利用規約 §3・§13)。
 - ログ(`~/Library/Application Support/Sens/logs/`)を添えるときは、中を読み、送ってよいものだけにしてから添えてください。
 
@@ -305,7 +309,7 @@ The screen is available in English (choose the language on the screen). The mess
 "$HOME/Library/Application Support/Sens/bin/sens" stop
 ```
 
-Your records stay as they are. Nothing checks for updates over the network. A Sphere made with 0.6 stays readable and searchable; new text goes into a new Sphere. 0.7.1 fixes two problems in 0.7.0. First, if an HTTP proxy was set on your Mac, text you put into Sens could be sent to that proxy; if you have one set, please add no new text until you update. If you have a proxy or automatic proxy configuration set, open the screen in Google Chrome even after you update ([notes for v0.7.1](https://github.com/ecri0/sens-node-lite/releases/tag/v0.7.1)). Second, after you imported an exported Sphere, you could not name the concepts in its records, and names you had given did not appear. For the second, updating is enough; you do not need to import again.
+Your records stay as they are. Nothing checks for updates over the network. A Sphere made with 0.6 stays readable and searchable; new text goes into a new Sphere. 0.7.1 fixes a problem in 0.7.0: after you imported an exported Sphere, you could not name the concepts in its records, and names you had given did not appear. Updating is enough; you do not need to import again. 0.7.2 fixes another problem: in text passed to an AI, My Number, US Social Security numbers, IP addresses and unbroken 15-digit card numbers (starting with 34 or 37) were not masked when they touched Japanese characters, letters or an underscore with no space between them. Updating does not take back anything you have already passed to an AI. It also fixes exports of records you sent to the local version's API: they left out who said each record, how it came in and when it was said. The original Sphere still has these, so export again after updating. Records you added on the screen never had them, so you do not need to export those again.
 
 **Remove**: this deletes the program and all your records, and cannot be undone. Export anything you want to keep first.
 
