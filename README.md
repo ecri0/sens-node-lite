@@ -1,4 +1,4 @@
-# Sens 手元版(v0.7)の導入 —— macOS / Apple Silicon
+# Sens 手元版(v0.8)の導入 —— macOS / Apple Silicon
 
 [English summary](#english)
 
@@ -45,6 +45,8 @@
 
 `data/feature_counts_full.json` は **公開コーパス(FineWeb-Edu)を観測して、feature（公開の辞書が持つ、番号の付いた特徴）ごとに、それが現れた chunk（文章を短く区切った一片）の数を数えた表**です。
 **この頻度表は FineWeb-Edu(HuggingFaceFW/fineweb-edu、ODC-By)から計算しました。** feature 番号と件数の集計であり、原文を含みません。
+Contains information from [FineWeb-Edu](https://huggingface.co/datasets/HuggingFaceFW/fineweb-edu), which is made available under the [ODC Attribution License](https://opendatacommons.org/licenses/by/1-0/).
+**この頻度表のファイル(`data/` の表)は、[ODC-BY 1.0](https://opendatacommons.org/licenses/by/1-0/) で配ります。** Sens のほかの部分の条件は変わりません。
 文章は 1 文字も入っていません。**どの走査から作った表か**は `summary.population_id` に書いてあり、`install.sh` は **これが無い表を置きません**。
 あなたの観測から数える「局所背景」(`local_background.json`。観測が 200 件に達したときと、その後 2 倍になるたびに、API が裏で数えます)とは別物で、Sphere（あなたの観測をまとめて持つ入れ物）を削除しても変わりません。
 
@@ -65,21 +67,22 @@ bin/       sens コマンド
 
 ## 手順(利用者)
 
-配布物(`sens-v0.7.2-<commit>-macos-arm64.tar.gz`)と照合の値(sha256、64 文字)を受け取り、展開した中で **引数なしで** 走らせます。
+配布物(`sens-v0.8.0-<commit>-macos-arm64.tar.gz`)と照合の値(sha256、64 文字)を受け取り、展開した中で **引数なしで** 走らせます。
 照合の値は、照合用の `.sha256` のファイルか、案内のメールの本文で渡します(リンクで受け取るときは、ファイルは tar.gz だけです)。
-下の `<commit>` は、受け取ったファイルの名前の 8 文字に読み替えます(例: `sens-v0.7.2-33aba221-macos-arm64.tar.gz` なら `33aba221`)。`<sha256>` は受け取った照合の値に読み替えます。
+下の `<commit>` は、受け取ったファイルの名前の 8 文字に読み替えます(例: `sens-v0.8.0-bb54b202-macos-arm64.tar.gz` なら `bb54b202`)。`<sha256>` は受け取った照合の値に読み替えます。
 引数なしなら、`install.sh` は最初に中身のハッシュ(`SHA256SUMS`)を照らし、配布物の wheel・頻度表・画面をそのまま使います。
 
 ```bash
-echo "<sha256>  sens-v0.7.2-<commit>-macos-arm64.tar.gz" | shasum -a 256 -c && tar -xzf sens-v0.7.2-<commit>-macos-arm64.tar.gz   # 「OK」と出れば正しいファイル。値と名前のあいだは空白 2 つ
-bash sens-v0.7.2-<commit>-macos-arm64/packaging/macos/install.sh
+echo "<sha256>  sens-v0.8.0-<commit>-macos-arm64.tar.gz" | shasum -a 256 -c && tar -xzf sens-v0.8.0-<commit>-macos-arm64.tar.gz   # 「OK」と出れば正しいファイル。値と名前のあいだは空白 2 つ
+bash sens-v0.8.0-<commit>-macos-arm64/packaging/macos/install.sh
 export PATH="$HOME/Library/Application Support/Sens/bin:$PATH"   # このウインドウでだけ効く。毎回使うならシェルの設定ファイルに 1 行足す
 sens models     # 先に下の「HuggingFace へのログイン」を済ませる。約 19 GB(Llama-3-8B 約 15 GB + 公開の辞書（SAE）の 24 層目 約 4 GB)
+sens models --check   # 取ったモデルの大きさと中身(ハッシュ)を確かめ直す。通信しない
 sens start      # 画面と API 127.0.0.1:8787。観測(127.0.0.1:8788)は「文で探す」で必要になったときに読み込む(--sae ですぐ読み込む)
 open http://127.0.0.1:8787/   # 画面(Sphere を作る・観測の起動と停止も画面から)
 ```
 
-照合用の `.sha256` のファイルが手元にあるなら、1 行目の照合は `shasum -a 256 -c sens-v0.7.2-<commit>-macos-arm64.tar.gz.sha256` でも同じです(ファイルと同じフォルダで)。
+照合用の `.sha256` のファイルが手元にあるなら、1 行目の照合は `shasum -a 256 -c sens-v0.8.0-<commit>-macos-arm64.tar.gz.sha256` でも同じです(ファイルと同じフォルダで)。
 
 ### 同意
 
@@ -143,12 +146,18 @@ sens import <ZIP>              # 書き出したファイルを取り込む。�
 
 ```bash
 sens stop
+# 保存形式が変わる更新(0.6 から)で、前の版に戻す道を残したいときは、ここで記録のバックアップを取る(下の「0.6 → 0.7」)
 # 新しい配布物を、上の「手順」の 1 行目と同じく照合の値で確かめてから展開し
 bash <新しい配布物>/packaging/macos/install.sh
 sens migrate --dry-run        # 保存形式が変わるかを見る。数えるだけで何も変えない
-sens migrate --keep-backup    # 変わると出て、前の版に戻す道を残したいとき。バックアップ → 変換 → 件数の検算
 sens start
 ```
+
+**0.7.2 → 0.8 は、保存形式が変わらない更新です。** `sens stop` で止めてから、導入の 1 行をもう一度貼ってください。「sens」と打って動かないときは、`"$HOME/Library/Application Support/Sens/bin/sens" stop` のように、場所を全部書いてください。`sens migrate` も同じです。0.7.0 と 0.7.1 からも、同じやり方で更新できます。0.6 からも更新できますが、保存形式が変わります。0.6 に戻す道を残すなら、`sens stop` で止めた後、新しい版を入れる前に、記録のバックアップを取ってください(下の「0.6 → 0.7」)。
+
+- 記録・付けた名前・Sphere は、そのまま使えます。モデルの取り直しは要りません(0.8 が使うのは、0.6 と 0.7 で取ったものと同じ版です)。
+- 0.8 では、利用規約などの文書が改まります。導入の途中で、もう一度読んで同意していただきます(18 歳以上かどうかも伺います)。同意しない場合は、新しい版の導入が止まり、前の版をそのまま使えます。
+- **0.7 に戻すと、0.8 で決めた「守ってほしいこと」や「上限」などは、AI に渡す文に入らなくなります。「渡さない」を決めた後なら、0.7 では AI に渡せません。** ほかにも変わることがあります。戻すことがありそうなら、先に下の「前の版に戻す」を読んでください。
 
 **0.7.1 → 0.7.2 は、保存形式が変わらない更新です。** `sens stop` で止めてから、導入の 1 行をもう一度貼ってください。同意とモデルの取り直しは要りません。
 
@@ -157,12 +166,19 @@ sens start
 
 **0.7.0 → 0.7.1 は、保存形式が変わらない更新です。** `sens stop` で止めてから、導入の 1 行をもう一度貼ってください。同意とモデルの取り直しは要りません。
 
+- 直したこと: Mac に HTTP のプロキシを設定していると、入れた文がそのプロキシへ送られることがありました。設定している方は、更新するまで新しい文を入れないでください。プロキシか、プロキシの自動構成を設定している方は、更新した後も画面を Google Chrome で開いてください([v0.7.1 の説明](https://github.com/ecri0/sens-node-lite/releases/tag/v0.7.1))。
 - 直したこと: 書き出した Sphere を取り込んだとき、取り込んだ記録の概念に名前を付けられず、付けてあった名前も出ませんでした。0.7.0 で取り込んだ記録も、更新するだけで直ります(取り込み直しは要りません)。
 
 **0.6 → 0.7 は、保存形式が変わる更新です**(一覧 `spheres.json` の `schema` が `sphere-store/3` → `sphere-store/4`。観測を `observations/<Sphere>/<月>.jsonl` に分けて置くようになったため)。
 
 - **`sens migrate` を走らせなくても、0.7 はそのまま開けます。** 起動して読むだけでは、一覧も観測も書き換えません。観測を 1 件足すか、Sphere の一覧に触れる操作(作る・消す・忘れるなど)をした時に、一覧の版の値だけが `/4` になります。既にある観測の行は書き換えません。
-- **一度 `/4` になると、0.6 では開けません**(0.6 は起動の途中で「schema が違います」と出して止まります。観測は消えていません)。戻す道を残すなら、**0.7 を初めて使う前に** `sens migrate --keep-backup` を走らせてください。
+- **一度 `/4` になると、0.6 では開けません**(0.6 は起動の途中で「schema が違います」と出して止まります。観測は消えていません)。戻す道を残すなら、`sens stop` で止めた後、**新しい版を入れる前に**、次の 1 行で記録のバックアップを取ってください。
+
+  ```bash
+  cp -Rp "$HOME/Library/Application Support/Sens/data/sphere" "$HOME/Library/Application Support/Sens/data/sphere.backup-$(date +%Y%m%d%H%M%S)"
+  ```
+
+- 新しい版で書き出したり、AI に渡したりした後も、0.6 では開けません(一覧の版が `/3` のままでも同じです)。その後に取ったバックアップも、0.6 では開けません。見るだけなら変わりません。
 
 **0.6 で作った Sphere はそのまま残り、新しい文は新しい Sphere に入れます。** 0.7 では観測の計算の部品を新しくしました。いまの版の観測が前の版と同じになるとは確かめられていないので、1 つの Sphere の中では混ぜません。
 
@@ -186,10 +202,24 @@ bash <前の版の配布物>/packaging/macos/install.sh
 sens start
 ```
 
+**0.8 で「渡さない」を決めた後は、0.7 では「あなたの語彙」を読めません。** 0.7 には「渡さない」がなく、読めてしまうと、渡さないと決めた意味もそのまま渡るためです。
+
+- 0.7 は起動し、文を入れる・書き出すことはできます。AI に渡すこと、意味の一覧と地図を開くこと、名前を付けることは、「Error: 500」と出てできません。渡さずに止まります。記録と語彙は消えていません。
+- 0.7 を使うなら、戻す前に、0.8 の「渡し方を決める」で、渡さないと決めた意味を全部、渡してよいことにしてください。数を AI に知らせない設定にしていたら、「知らせる」に戻してください。**その後は、0.7 から、その意味も渡ります。**
+- もう戻した後なら、0.8 を導入し直すと、また読めます。
+
+**0.8 で決めた「守ってほしいこと」や「上限」などは、0.7 が AI に渡す文には入りません。** 0.7 にはその機能がなく、入っていないことも知らせません。決めたことは消えず、0.8 に戻すと、また入ります。
+
+記録を忘れたり消したりした後に 0.7 へ戻すときは、次のことも起きます。
+
+- 0.8 で忘れた文を 0.7 で入れ直すと、また想起に出ます。0.7 は、同じ文を外したままにしません。0.8 に戻しても、入れ直した分は出たままです。もう一度忘れてください。0.7 の画面から入れた文は、0.8 で「同じ文」としてまとめて選ばれないので、1 件ずつ忘れてください。
+- 0.8 で決めごとだけを渡した記録と、計算の方法を頼んだ記録は、0.7 からは見えず、消せません。消したいときは、戻す前に 0.8 で消してください。
+- 0.8 で「出どころを消す」「記録ごと消す」が途中で止まっていたら、0.7 はその続きをしません。消すはずの記録や場所が、0.7 の一覧や書き出しに出ることがあり、0.7 で Sphere を削除しても、続きをするための控えに、消すはずだった場所が残ります。戻す前に、0.8 を起動し直して終わらせてください。もう戻した後なら、0.8 を導入し直して起動すると、続きをします。消し終えた記録は、0.7 に戻しても出ません。
+
 **保存形式が変わる版(0.6 → 0.7 など)からは、上だけでは戻りません。**
 前の版のコードは、自分より新しい形式で書かれた記録を推測して読まず、起動の途中で止まります。戻せるのは、更新のときにバックアップを残した場合だけです。
 
-1. 新しい版を初めて使う前に `sens migrate --keep-backup` でバックアップ(`data/sphere.backup-<日時>`)を残しておく。
+1. 新しい版を入れる前に、記録のバックアップ(`data/sphere.backup-<日時>`)を取っておく(上の「0.6 → 0.7」の 1 行)。
 2. 戻すときは次のとおりにする。
 
 ```bash
@@ -201,6 +231,7 @@ bash <前の版の配布物>/packaging/macos/install.sh
 sens start
 ```
 
+- 0.6 に戻すときは、導入の行の「bash」のすぐ前に `LC_ALL=C ` を入れてください(`LC_ALL=C bash …/install.sh`)。入れないと、日本語の端末では導入が途中で止まります(0.6 の不具合です)。
 - 更新の後に足した観測・想起・書き出し・判断の記録は、戻した側には入っていません。
 - よけた `sphere.newer-<日時>` は**名前を変えたので Sphere の削除の外**です。要らなくなったら `rm -rf` で消してください。
 - 戻す必要がなくなったら、残したバックアップも消してください(バックアップには、消したはずの記録が残りえます)。
@@ -219,7 +250,7 @@ sens start
 
 不具合は **info@sens-thread.io** へメールでお知らせください。
 
-- 書いてほしいこと: 配布物の名前(`sens-v0.7.2-<commit>-macos-arm64`)、macOS の版、何をしたら、何が起きたか、画面や `sens` の表示。
+- 書いてほしいこと: 配布物の名前(`sens-v0.8.0-<commit>-macos-arm64`)、macOS の版、何をしたら、何が起きたか、画面や `sens` の表示。
 - 🔴 **あなたの文章・Sphere の記録・書き出したファイルは送らないでください。** 運営者はそれらを受け取りません(利用規約 §3・§13)。
 - ログ(`~/Library/Application Support/Sens/logs/`)を添えるときは、中を読み、送ってよいものだけにしてから添えてください。
 
@@ -242,6 +273,24 @@ sens mcp --remove    # 外す(MCP の鍵も消す。鍵は使えなくなりま�
 - 足すときと外すときに、元の設定の控え(`claude_desktop_config.json.sens-backup-<日時>`)を同じフォルダに作ります。控えは `sens mcp --remove` でも、手元版を取り外しても消えません。
 - 道具の呼び出しの記録(時刻・道具の名前・頼みの番号・結果・かかった時間、失敗したときはその理由)は `$SENS_HOME/logs/mcp_audit.jsonl` に残ります。渡した中身は含みません。Sphere を削除しても、この記録は消えません(手元版を取り外すと消えます)。
 
+## 選んだ文・コピーした文を Sens へ渡す(v0.8)
+
+ほかのアプリの文を、「AI に渡す」の欄に入れられます。
+
+```bash
+sens service --install   # 入口を 2 つ置く
+sens service             # 今置いてあるかを見る
+sens service --remove    # 外す
+```
+
+- **「選んだ文を Sens へ」**: ブラウザなどで文を選び、右クリック →「サービス」から押します。初めてのとき、Mac が実行してよいかを尋ねます。
+- **「コピーした文を Sens へ」**: 右クリックに「サービス」が出ないアプリ(Claude や ChatGPT の Mac アプリなど)のための、小さなアプリです。文をコピーしてから、⌘ + スペースで「コピーした文」と打って開きます。Dock にも置けます。端末なら `sens take --copied` で同じことができます。
+  - クリップボードを読むのは、これを使ったときの 1 回だけです。見張ったり、書き換えたりはしません。パスワードの保管アプリなどが「隠すもの」と印を付けた中身は受け取りません(印を付けないアプリのものは見分けられません)。
+- 文は欄に入るだけです。**集めるのも写すのも、あなたが押すまで行いません。** 書きかけの文が在れば、入れ替えるかを聞きます。
+- 文は、この Mac の手元版(127.0.0.1)のメモリに 1 つだけ預かり、画面が 1 回読むか 5 分たつと捨てます。ファイルにもログにも書きません。どのアプリから来た文かは、Sens には分かりません。
+- 8,000 字までです。
+- 置くのは `~/Library/Services/Sens - picked.workflow` と `~/Applications/コピーした文を Sens へ.app` の 2 つだけです。どちらもこの Mac の中で作り、中では `sens take` を呼ぶだけです。導入のときに勝手に置くことはありません。手元版のフォルダだけを消すと、この 2 つは残ります(使うと失敗します)。先に `sens service --remove` で外してください。
+
 ## 取り外し
 
 HuggingFace のトークンも消すときだけ、**導入先を消す前に**ログアウトします(ログアウトの道具は導入先の中にあります。0.6 のログインのときに git の資格情報にも入れた場合は、その保管先からも消す)。モデルとログインを残すなら、この枠は飛ばします:
@@ -253,7 +302,8 @@ HF_HUB_DISABLE_UPDATE_CHECK=1 "$HOME/Library/Application Support/Sens/env/sae/bi
 導入先を消します:
 
 ```bash
-sens mcp --remove   # AI のアプリにつないでいたら、先に外す
+sens mcp --remove       # AI のアプリにつないでいたら、先に外す
+sens service --remove   # 文を渡す入口を置いていたら、先に外す
 sens stop
 rm -rf "$HOME/Library/Application Support/Sens"     # コード・環境・記録・ログ・バックアップのすべて(取り消せません)
 ```
@@ -303,18 +353,39 @@ This section covers what you need to install, use and remove the Sens local vers
 
 The screen is available in English (choose the language on the screen). The messages of `sens export`, `sens import`, `sens migrate`, `sens cli` and `sens mcp` are in Japanese only in this version. To export in English, use the screen: in English, `sens export` stops and tells you so, because its confirmation page is in Japanese only. You can import on the screen too.
 
+**Send text from other apps**: the line below adds two ways to put text from other apps into the "Give to AI" box. "Send selected text to Sens" appears under Services when you select text and right-click (in browsers, for example). "Send copied text to Sens" is a small app in `~/Applications` for apps that do not show Services on right-click, such as the Claude and ChatGPT Mac apps: copy the text, press Command-Space, type "Send copied" and open it. The text is only placed in the box, and nothing is collected or copied until you press the buttons. Remove both with `service --remove`.
+
+```bash
+"$HOME/Library/Application Support/Sens/bin/sens" service --install
+```
+
 **Update**: stop Sens with the line below, then install again.
 
 ```bash
 "$HOME/Library/Application Support/Sens/bin/sens" stop
 ```
 
-Your records stay as they are. Nothing checks for updates over the network. A Sphere made with 0.6 stays readable and searchable; new text goes into a new Sphere. 0.7.1 fixes a problem in 0.7.0: after you imported an exported Sphere, you could not name the concepts in its records, and names you had given did not appear. Updating is enough; you do not need to import again. 0.7.2 fixes another problem: in text passed to an AI, My Number, US Social Security numbers, IP addresses and unbroken 15-digit card numbers (starting with 34 or 37) were not masked when they touched Japanese characters, letters or an underscore with no space between them. Updating does not take back anything you have already passed to an AI. It also fixes exports of records you sent to the local version's API: they left out who said each record, how it came in and when it was said. The original Sphere still has these, so export again after updating. Records you added on the screen never had them, so you do not need to export those again.
+Your records stay as they are. Nothing checks for updates over the network. A Sphere made with 0.6 stays readable and searchable; new text goes into a new Sphere. 0.7.1 fixes two problems in 0.7.0. First, if an HTTP proxy was set on your Mac, text you put into Sens could be sent to that proxy; if you have one set, please add no new text until you update. If you have a proxy or automatic proxy configuration set, open the screen in Google Chrome even after you update ([notes for v0.7.1](https://github.com/ecri0/sens-node-lite/releases/tag/v0.7.1)). Second, after you imported an exported Sphere, you could not name the concepts in its records, and names you had given did not appear. For the second, updating is enough; you do not need to import again. 0.7.2 fixes another problem: in text passed to an AI, My Number, US Social Security numbers, IP addresses and unbroken 15-digit card numbers (starting with 34 or 37) were not masked when they touched Japanese characters, letters or an underscore with no space between them. Updating does not take back anything you have already passed to an AI. It also fixes exports of records you sent to the local version's API: they left out who said each record, how it came in and when it was said. The original Sphere still has these, so export again after updating. Records you added on the screen never had them, so you do not need to export those again.
+
+**Updating to 0.8.** You do not need to download the models again: 0.8 uses the same version of the models that 0.6 and 0.7 downloaded. Updating from 0.7 to 0.8 does not change how your records are stored. Updating from 0.6 does: if you may want to go back to 0.6, stop Sens, then run the line below **before you install the new version**. It makes a backup of your records. A backup made after you start using the new version may not open in 0.6.
+
+```bash
+cp -Rp "$HOME/Library/Application Support/Sens/data/sphere" "$HOME/Library/Application Support/Sens/data/sphere.backup-$(date +%Y%m%d%H%M%S)"
+```
+
+The Terms of Service or other documents change in 0.8. During installation, you will be asked to read and agree to them again, and to confirm that you are 18 or older. If you do not agree, the installation of the new version stops, and you can keep using the previous version as it is.
+
+If you go back from 0.8 to 0.7:
+
+- The requests, limits and other lines you decided in 0.8 are not included in the text you pass to an AI, and 0.7 does not tell you so. They are not deleted, and are included again when you return to 0.8.
+- If you chose not to pass a meaning, 0.7 cannot pass text to an AI, show your meanings or let you name them. It stops with "Error: 500". Your records are not deleted. To use 0.7, first go to “Decide how to pass” in 0.8, allow all of those meanings, and set Sens to tell the AI the number. After that, 0.7 passes those meanings too. If you have already gone back, install 0.8 again.
+- Records you forgot or erased in 0.8 can also behave differently. The Japanese section 「前の版に戻す」 above has the details.
 
 **Remove**: this deletes the program and all your records, and cannot be undone. Export anything you want to keep first.
 
 ```bash
-"$HOME/Library/Application Support/Sens/bin/sens" mcp --remove   # only if you connected Claude Desktop
+"$HOME/Library/Application Support/Sens/bin/sens" mcp --remove       # only if you connected Claude Desktop
+"$HOME/Library/Application Support/Sens/bin/sens" service --remove   # only if you ran service --install
 "$HOME/Library/Application Support/Sens/bin/sens" stop
 rm -rf "$HOME/Library/Application Support/Sens"
 ```
